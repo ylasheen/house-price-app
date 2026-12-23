@@ -63,9 +63,48 @@ html, body, [class*="css"] { font-family:'DM Sans',sans-serif; }
 .panel-label { color:#85839e; font-size:11px; font-weight:700; letter-spacing:1px; text-transform:uppercase; }
 .panel-value { color:#45455f; font-size:25px; font-weight:800; margin-top:8px; line-height:1.2; }
 .panel-note { color:#a16f48; font-size:11px; margin-top:5px; }
-.stTabs [data-baseweb="tab-list"] { gap:7px; background:#ffffffb8; padding:7px; border:1px solid #e7e1e8; border-radius:13px; }
-.stTabs [data-baseweb="tab"] { color:#777792; border-radius:9px; padding:9px 14px; font-weight:700; }
-.stTabs [aria-selected="true"] { background:#ffcc99 !important; color:#51445a !important; }
+/* Opaque, high-contrast page navigation */
+.stTabs [data-baseweb="tab-list"] {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px !important;
+  background:#9494b8 !important;
+  padding:10px !important;
+  border:1px solid #7f7fa7 !important;
+  border-radius:16px !important;
+  box-shadow:0 6px 18px rgba(67,62,96,.12) !important;
+}
+.stTabs [data-baseweb="tab"] {
+  background:#fffaf5 !important;
+  color:#45455f !important;
+  border:1px solid #e5d9d1 !important;
+  border-radius:11px !important;
+  padding:11px 16px !important;
+  font-weight:800 !important;
+  opacity:1 !important;
+  transition:background .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+.stTabs [data-baseweb="tab"] p,
+.stTabs [data-baseweb="tab"] span {
+  color:inherit !important;
+  font-weight:800 !important;
+}
+.stTabs [data-baseweb="tab"]:hover {
+  background:#ffe3c8 !important;
+  color:#393951 !important;
+  transform:translateY(-1px);
+}
+.stTabs [data-baseweb="tab"][aria-selected="true"],
+.stTabs [aria-selected="true"] {
+  background:#ffcc99 !important;
+  color:#393951 !important;
+  border:1px solid #dca879 !important;
+  box-shadow:0 3px 10px rgba(80,62,75,.16) !important;
+}
+.stTabs [data-baseweb="tab-highlight"],
+.stTabs [data-baseweb="tab-border"] {
+  background:transparent !important;
+}
 .stButton>button, .stDownloadButton>button {
   background:linear-gradient(100deg,#ffcc99,#e7b6a0); color:#51445a;
   border:1px solid #e7b993; border-radius:10px; font-weight:800; min-height:40px;
