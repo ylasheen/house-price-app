@@ -158,7 +158,7 @@ with k3: panel("MARKET PERCENTILE", f"{percentile:.0f}th", "Compared with traini
 with k4: panel("LIVING AREA", f"{area:,} <span style='font-size:13px'>sq ft</span>", f"{beds} bedrooms · {full + half} bathrooms")
 
 st.markdown("<div style='height:13px'></div>", unsafe_allow_html=True)
-tabs = st.tabs(["⌂ Overview", "◎ Valuation Lab", "⌁ Market Intelligence", "✧ Model Center", "▦ Portfolio", "⇧ Batch Studio"])
+tabs = st.tabs(["⌂ Overview", "▦ Neighborhood Map", "◎ Valuation Lab", "⌁ Market Intelligence", "✧ Model Center", "▦ Portfolio", "⇧ Batch Studio"])
 
 # ----------------------------- OVERVIEW -----------------------------
 with tabs[0]:
@@ -189,8 +189,69 @@ with tabs[0]:
     similar["SalePrice"] = similar.SalePrice.map(money)
     st.dataframe(similar, hide_index=True, use_container_width=True)
 
-# ----------------------------- VALUATION LAB -----------------------------
+# ----------------------------- INTERACTIVE NEIGHBORHOOD MAP -----------------------------
 with tabs[1]:
+    st.markdown('<div class="section-head">AMES NEIGHBORHOOD EXPLORER</div>', unsafe_allow_html=True)
+    st.caption("Interactive schematic view of dataset neighborhoods. Block positions are illustrative, not real geographic coordinates.")
+
+    neighborhood_stats = (train.groupby("Neighborhood")
+        .agg(Properties=("SalePrice", "size"), MedianPrice=("SalePrice", "median"),
+             MedianArea=("GrLivArea", "median"), MedianQuality=("OverallQual", "median"))
+        .reset_index().sort_values("Neighborhood").reset_index(drop=True))
+
+    # Arrange the neighborhood labels into a clean schematic city-grid.
+    cols = 4
+    neighborhood_stats["map_x"] = neighborhood_stats.index % cols
+    neighborhood_stats["map_y"] = -(neighborhood_stats.index // cols)
+    neighborhood_stats["Selected"] = np.where(neighborhood_stats["Neighborhood"] == hood, "Selected neighborhood", "Other neighborhoods")
+
+    map_col, info_col = st.columns([1.8, 1])
+    with map_col:
+        fig = go.Figure()
+        # Decorative road grid behind the neighborhood blocks.
+        for x in np.arange(-0.5, cols, 1):
+            fig.add_shape(type="line", x0=x, x1=x, y0=-((len(neighborhood_stats)-1)//cols)-0.6, y1=0.6,
+                          line=dict(color="#39405f", width=5))
+        for y in np.arange(-((len(neighborhood_stats)-1)//cols), 1, 1):
+            fig.add_shape(type="line", x0=-0.6, x1=cols-0.4, y0=y, y1=y,
+                          line=dict(color="#39405f", width=5))
+        fig.add_trace(go.Scatter(
+            x=neighborhood_stats["map_x"], y=neighborhood_stats["map_y"],
+            mode="markers+text", text=neighborhood_stats["Neighborhood"],
+            textposition="middle center", textfont=dict(size=10, color="#ffffff"),
+            marker=dict(symbol="square", size=66, color=neighborhood_stats["MedianPrice"],
+                        colorscale=[[0,"#284b78"],[0.5,"#5266b7"],[1,"#72e4ef"]],
+                        line=dict(width=np.where(neighborhood_stats["Neighborhood"] == hood, 4, 1),
+                                  color=np.where(neighborhood_stats["Neighborhood"] == hood, "#ffffff", "#7777a5")),
+                        colorbar=dict(title="Median sale price", tickprefix="$", thickness=12)),
+            customdata=neighborhood_stats[["Properties", "MedianPrice", "MedianArea", "MedianQuality"]],
+            hovertemplate="<b>%{text}</b><br>Recorded sales: %{customdata[0]}<br>Median price: $%{customdata[1]:,.0f}<br>Median area: %{customdata[2]:,.0f} sq ft<br>Median quality: %{customdata[3]:.1f}/10<extra></extra>"
+        ))
+        fig.update_layout(template="plotly_dark", paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="#0b1024",
+                          height=570, margin=dict(l=10,r=10,t=15,b=10), showlegend=False,
+                          xaxis=dict(visible=False, range=[-0.7, cols-0.3], fixedrange=True),
+                          yaxis=dict(visible=False, range=[-((len(neighborhood_stats)-1)//cols)-0.7,0.7],
+                                     fixedrange=True, scaleanchor="x", scaleratio=1))
+        st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
+
+    with info_col:
+        selected_stats = neighborhood_stats[neighborhood_stats["Neighborhood"] == hood].iloc[0]
+        st.markdown("**SELECTED NEIGHBORHOOD**")
+        panel(hood.upper(), money(selected_stats["MedianPrice"]), "Median recorded sale price")
+        st.metric("Recorded properties", f"{int(selected_stats['Properties']):,}")
+        st.metric("Median living area", f"{selected_stats['MedianArea']:,.0f} sq ft")
+        st.metric("Median quality", f"{selected_stats['MedianQuality']:.1f} / 10")
+        st.markdown("**EXPLORE A NEIGHBORHOOD**")
+        map_hood = st.selectbox("Choose neighborhood", hoods, index=hoods.index(hood), key="map_neighborhood")
+        if map_hood != hood:
+            st.info("Change the Neighborhood selector in the sidebar to update the property valuation and selected map block.")
+        st.caption("Color intensity represents the median sale price in the training data. Select or hover over a block to inspect its statistics.")
+
+    st.info("This is a data-driven schematic map, not a street map. The Ames training dataset has neighborhood names but no verified latitude/longitude or neighborhood boundary geometry.")
+
+
+# ----------------------------- VALUATION LAB -----------------------------
+with tabs[2]:
     st.markdown('<div class="section-head">PROPERTY VALUATION CALCULATOR</div>', unsafe_allow_html=True)
     c1,c2 = st.columns([1.1,1])
     with c1:
@@ -236,7 +297,7 @@ with tabs[1]:
     st.info("The simulator changes one input at a time while holding the other inputs constant. This is model sensitivity, not proof of a causal effect.")
 
 # ----------------------------- MARKET INTELLIGENCE -----------------------------
-with tabs[2]:
+with tabs[3]:
     st.markdown('<div class="section-head">AMES MARKET OVERVIEW</div>', unsafe_allow_html=True)
     selected = st.multiselect("Filter neighborhoods", hoods, default=[])
     market = train[train.Neighborhood.isin(selected)] if selected else train
@@ -262,7 +323,7 @@ with tabs[2]:
     st.caption("The Ames dataset contains property attributes and sale prices. It does not include verified latitude/longitude, live listings, demographic or amenity data; those are intentionally not fabricated here.")
 
 # ----------------------------- MODEL CENTER -----------------------------
-with tabs[3]:
+with tabs[4]:
     st.markdown('<div class="section-head">MODEL PERFORMANCE / HELD-OUT TEST SET</div>', unsafe_allow_html=True)
     metrics = m.metrics.copy()
     st.dataframe(metrics.style.format({"R2":"{:.3f}","MAE":"${:,.0f}","RMSE":"${:,.0f}","RMSLE":"{:.4f}"}), use_container_width=True)
@@ -286,7 +347,7 @@ with tabs[3]:
     st.caption("These are Lasso model coefficients, not universal causal feature importance. Their signs and magnitudes depend on the encoded/scaled feature representation.")
 
 # ----------------------------- PORTFOLIO -----------------------------
-with tabs[4]:
+with tabs[5]:
     st.markdown('<div class="section-head">SAVED PROPERTY PORTFOLIO</div>', unsafe_allow_html=True)
     property_name = st.text_input("Property label", f"Property {len(st.session_state.portfolio)+1}")
     a,b = st.columns(2)
@@ -308,7 +369,7 @@ with tabs[4]:
         st.info("Save valuations from the current sidebar inputs to compare properties here. Portfolio entries remain available for this browser session.")
 
 # ----------------------------- BATCH -----------------------------
-with tabs[5]:
+with tabs[6]:
     st.markdown('<div class="section-head">BATCH VALUATION WORKSPACE</div>', unsafe_allow_html=True)
     st.write("Upload a CSV with the same feature columns as the Ames test dataset.")
     sample = read_csv(TEST_PATH).head(20)
