@@ -23,35 +23,64 @@ st.set_page_config(
 st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
-:root { --bg:#080817; --panel:#17172f; --panel2:#20203d; --line:#343456; --muted:#a7a7c2; --cyan:#75e8f4; --blue:#55a9ff; --purple:#9a72ff; }
+:root {
+  --peach:#ffcc99;
+  --lavender:#9494b8;
+  --ink:#35354f;
+  --muted:#777792;
+  --paper:#fffaf5;
+  --white:#ffffff;
+  --line:#e8dfdc;
+}
 html, body, [class*="css"] { font-family:'DM Sans',sans-serif; }
-.stApp { background: radial-gradient(ellipse at 55% -20%, #29234d 0%, #111127 42%, #080817 78%); color:#f5f4ff; }
+.stApp {
+  background: radial-gradient(ellipse at 10% 0%, #fff0df 0%, #f8f5fb 43%, #f1f0f8 100%);
+  color:var(--ink);
+}
 [data-testid="stHeader"] { background:transparent; }
-[data-testid="stSidebar"] { background:linear-gradient(180deg,#17172f,#111126); border-right:1px solid #30304d; }
+[data-testid="stSidebar"] {
+  background:linear-gradient(180deg,#fff3e7 0%,#f1eff8 100%);
+  border-right:1px solid #e5d9d4;
+}
 [data-testid="stSidebar"] > div { padding-top:1.2rem; }
+[data-testid="stSidebar"] h2, [data-testid="stSidebar"] label,
+[data-testid="stSidebar"] p, [data-testid="stSidebar"] strong { color:#45455f; }
 .block-container { padding-top:1.35rem; padding-bottom:2rem; max-width:1600px; }
-.hero { padding:25px 29px; border:1px solid #45436d; border-radius:19px; background:linear-gradient(112deg,rgba(48,39,85,.96),rgba(24,39,70,.96) 58%,rgba(20,68,86,.88)); box-shadow:0 15px 45px #0005; margin-bottom:18px; }
-.kicker { color:#8cecf4; font-size:11px; font-weight:800; letter-spacing:2.2px; }
-.hero h1 { font-size:32px; line-height:1.2; font-weight:800; margin:7px 0 5px; color:#fff; }
-.hero p { color:#c2c2dc; margin:0; font-size:13px; }
-.section-head { font-size:17px; font-weight:800; color:#f6f4ff; margin:10px 0 12px; }
-.panel { background:linear-gradient(145deg,rgba(34,34,63,.96),rgba(22,28,52,.96)); border:1px solid #3a3a60; border-radius:15px; padding:17px 18px; box-shadow:0 8px 25px #0002; }
-.panel-label { color:#aaaac5; font-size:11px; font-weight:700; letter-spacing:1px; text-transform:uppercase; }
-.panel-value { color:#fff; font-size:25px; font-weight:800; margin-top:8px; line-height:1.2; }
-.panel-note { color:#83e6e9; font-size:11px; margin-top:5px; }
-.stTabs [data-baseweb="tab-list"] { gap:7px; background:rgba(25,25,48,.8); padding:7px; border:1px solid #343454; border-radius:12px; }
-.stTabs [data-baseweb="tab"] { color:#b8b8d0; border-radius:8px; padding:9px 14px; font-weight:700; }
-.stTabs [aria-selected="true"] { background:#35345d; color:#8cecf4 !important; }
-.stButton>button, .stDownloadButton>button { background:linear-gradient(100deg,#557fd1,#7561c9); color:white; border:1px solid #8294e0; border-radius:9px; font-weight:700; min-height:40px; }
-.stButton>button:hover, .stDownloadButton>button:hover { border-color:#8cecf4; color:white; }
-.stTextInput input, .stNumberInput input, .stSelectbox div[data-baseweb="select"] > div { background:#17172f; }
-[data-testid="stMetric"] { background:linear-gradient(145deg,#252545,#1b2039); border:1px solid #424268; border-radius:13px; padding:14px 16px; }
-[data-testid="stMetricLabel"] { color:#b8b8d0; }
-[data-testid="stMetricValue"] { color:#fff; }
-[data-testid="stDataFrame"] { border:1px solid #3a3a60; border-radius:12px; overflow:hidden; }
-hr { border-color:#373752; }
-.small-muted { color:#aaaac5; font-size:12px; }
-.tag { display:inline-block; padding:5px 9px; border:1px solid #4c4a78; border-radius:20px; color:#b8f5f5; font-size:10px; font-weight:700; margin-right:5px; }
+.hero {
+  padding:27px 30px; border:1px solid #e8c7a8; border-radius:20px;
+  background:linear-gradient(112deg,#ffcc99 0%,#f6d9c1 45%,#d9d8e9 100%);
+  box-shadow:0 14px 36px rgba(100,83,100,.10); margin-bottom:18px;
+}
+.kicker { color:#6c6688; font-size:11px; font-weight:800; letter-spacing:2.2px; }
+.hero h1 { font-size:32px; line-height:1.2; font-weight:800; margin:7px 0 5px; color:#393951; }
+.hero p { color:#625f78; margin:0; font-size:13px; }
+.section-head { font-size:17px; font-weight:800; color:#494963; margin:10px 0 12px; }
+.panel {
+  background:linear-gradient(145deg,#ffffff,#fff7ef);
+  border:1px solid #eadfd9; border-radius:16px; padding:17px 18px;
+  box-shadow:0 8px 24px rgba(91,78,105,.07);
+}
+.panel-label { color:#85839e; font-size:11px; font-weight:700; letter-spacing:1px; text-transform:uppercase; }
+.panel-value { color:#45455f; font-size:25px; font-weight:800; margin-top:8px; line-height:1.2; }
+.panel-note { color:#a16f48; font-size:11px; margin-top:5px; }
+.stTabs [data-baseweb="tab-list"] { gap:7px; background:#ffffffb8; padding:7px; border:1px solid #e7e1e8; border-radius:13px; }
+.stTabs [data-baseweb="tab"] { color:#777792; border-radius:9px; padding:9px 14px; font-weight:700; }
+.stTabs [aria-selected="true"] { background:#ffcc99 !important; color:#51445a !important; }
+.stButton>button, .stDownloadButton>button {
+  background:linear-gradient(100deg,#ffcc99,#e7b6a0); color:#51445a;
+  border:1px solid #e7b993; border-radius:10px; font-weight:800; min-height:40px;
+}
+.stButton>button:hover, .stDownloadButton>button:hover { border-color:#9494b8; color:#393951; }
+.stTextInput input, .stNumberInput input, .stSelectbox div[data-baseweb="select"] > div,
+[data-baseweb="select"] > div { background:#ffffff !important; color:#45455f !important; border-color:#ded9e5 !important; }
+[data-testid="stMetric"] { background:linear-gradient(145deg,#ffffff,#fff7ef); border:1px solid #e9dfdc; border-radius:14px; padding:14px 16px; box-shadow:0 5px 18px rgba(91,78,105,.05); }
+[data-testid="stMetricLabel"] { color:#85839e; }
+[data-testid="stMetricValue"] { color:#45455f; }
+[data-testid="stDataFrame"] { border:1px solid #e5dfe7; border-radius:12px; overflow:hidden; }
+[data-testid="stSlider"] [data-baseweb="slider"] div[role="slider"] { background:#9494b8; }
+hr { border-color:#e5dfe7; }
+.small-muted { color:#85839e; font-size:12px; }
+.tag { display:inline-block; padding:5px 9px; border:1px solid #c7bfd5; border-radius:20px; color:#625d7d; background:#ffffff75; font-size:10px; font-weight:700; margin-right:5px; }
 footer { visibility:hidden; }
 </style>
 """, unsafe_allow_html=True)
@@ -125,13 +154,13 @@ def money(v):
 
 def chart_theme(fig, height=330):
     fig.update_layout(
-        template="plotly_dark", paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(9,12,30,.18)",
-        font=dict(family="DM Sans", color="#dcdcf0", size=11),
+        template="plotly_white", paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(255,255,255,.72)",
+        font=dict(family="DM Sans", color="#555570", size=11),
         margin=dict(l=15, r=15, t=48, b=18), height=height,
         legend=dict(bgcolor="rgba(0,0,0,0)")
     )
-    fig.update_xaxes(gridcolor="#343451", zerolinecolor="#343451")
-    fig.update_yaxes(gridcolor="#343451", zerolinecolor="#343451")
+    fig.update_xaxes(gridcolor="#e9e3eb", zerolinecolor="#d8d1df")
+    fig.update_yaxes(gridcolor="#e9e3eb", zerolinecolor="#d8d1df")
     return fig
 
 def show_chart(fig, height=330):
@@ -165,14 +194,14 @@ with tabs[0]:
     left, right = st.columns([1.75, 1])
     with left:
         st.markdown('<div class="section-head">PRICE DISTRIBUTION / YOUR POSITION</div>', unsafe_allow_html=True)
-        fig = px.histogram(train, x="SalePrice", nbins=48, color_discrete_sequence=["#5c9ce8"])
-        fig.add_vline(x=price, line_color="#8cecf4", line_width=3, annotation_text="YOUR ESTIMATE", annotation_font_color="#8cecf4")
+        fig = px.histogram(train, x="SalePrice", nbins=48, color_discrete_sequence=["#9494b8"])
+        fig.add_vline(x=price, line_color="#b47d55", line_width=3, annotation_text="YOUR ESTIMATE", annotation_font_color="#b47d55")
         show_chart(fig, 350)
     with right:
         st.markdown('<div class="section-head">MODEL CONSENSUS</div>', unsafe_allow_html=True)
         model_values = pred.drop("Blend")
         fig = px.bar(x=model_values.index, y=model_values.values, color=model_values.index,
-                     color_discrete_sequence=["#8b70e8", "#54c4db", "#648fe2", "#b078d9"],
+                     color_discrete_sequence=["#9494b8", "#ffcc99", "#b7a8c9", "#d9a98b"],
                      labels={"x":"Model", "y":"Estimated price ($)"})
         fig.update_layout(showlegend=False)
         show_chart(fig, 350)
@@ -226,14 +255,14 @@ with tabs[1]:
             marker = dict(
                 symbol="square",
                 size=58 if not selected_tile else 64,
-                color="#8cecf4" if selected_tile else data["MedianPrice"],
+                color="#b47d55" if selected_tile else data["MedianPrice"],
                 line=dict(width=2.5 if selected_tile else 1.2,
-                          color="#ffffff" if selected_tile else "#7776a8"),
+                          color="#ffffff" if selected_tile else "#b9b4c8"),
                 opacity=1,
             )
             if not selected_tile:
                 marker.update({
-                    "colorscale": [[0, "#304b80"], [0.5, "#6556a8"], [1, "#65dbe8"]],
+                    "colorscale": [[0, "#9494b8"], [0.5, "#c5b5ca"], [1, "#ffcc99"]],
                     "cmin": min_price,
                     "cmax": max_price,
                     "showscale": True,
@@ -244,7 +273,7 @@ with tabs[1]:
                 mode="markers+text",
                 text=data["Neighborhood"],
                 textposition="middle center",
-                textfont=dict(size=9, color="#071522" if selected_tile else "#ffffff", family="DM Sans"),
+                textfont=dict(size=9, color="#51445a" if selected_tile else "#ffffff", family="DM Sans"),
                 marker=marker,
                 customdata=data[["Properties", "MedianPrice", "MedianArea", "MedianQuality"]].to_numpy(),
                 hovertemplate=(
@@ -263,10 +292,10 @@ with tabs[1]:
         fig.update_layout(
             template="plotly_dark",
             paper_bgcolor="rgba(0,0,0,0)",
-            plot_bgcolor="#0b1024",
+            plot_bgcolor="#fffaf5",
             height=max(450, row_count * 105 + 90),
             margin=dict(l=18, r=55, t=18, b=18),
-            hoverlabel=dict(bgcolor="#17172f", font_color="#ffffff"),
+            hoverlabel=dict(bgcolor="#ffffff", font_color="#51445a"),
             xaxis=dict(visible=False, range=[-0.9, (grid_cols - 1) * tile_gap + 0.9], fixedrange=True),
             yaxis=dict(visible=False, range=[-(row_count - 1) * tile_gap - 0.9, 0.9], fixedrange=True,
                        scaleanchor="x", scaleratio=1),
@@ -318,7 +347,7 @@ with tabs[2]:
     with c2:
         st.markdown("**Valuation breakdown**")
         fig = go.Figure(data=[go.Pie(labels=["Down payment","Financed amount"], values=[price*down_pct/100, principal], hole=.68,
-                                     marker=dict(colors=["#8d70e8","#64d6e5"]), textinfo="label+percent")])
+                                     marker=dict(colors=["#9494b8","#ffcc99"]), textinfo="label+percent")])
         fig.update_layout(annotations=[dict(text=money(price), x=.5, y=.5, font_size=19, showarrow=False)], showlegend=True)
         show_chart(fig, 300)
     st.divider()
@@ -335,7 +364,7 @@ with tabs[2]:
         grid["GarageYrBlt"] = values
     simulated = m.predict(grid)["Blend"]
     fig = px.line(x=values, y=simulated, markers=True, labels={"x":chosen,"y":"Predicted price ($)"})
-    fig.add_hline(y=price, line_dash="dot", line_color="#8cecf4", annotation_text="Current estimate")
+    fig.add_hline(y=price, line_dash="dot", line_color="#b47d55", annotation_text="Current estimate")
     show_chart(fig, 360)
     st.info("The simulator changes one input at a time while holding the other inputs constant. This is model sensitivity, not proof of a causal effect.")
 
@@ -357,11 +386,11 @@ with tabs[3]:
     with r:
         numeric = train.select_dtypes("number").columns.drop(["Id","SalePrice"])
         feature = st.selectbox("Compare sale price against", numeric, index=list(numeric).index("GrLivArea"))
-        fig = px.scatter(market, x=feature, y="SalePrice", color="OverallQual", hover_data=["Neighborhood"], color_continuous_scale="teal")
+        fig = px.scatter(market, x=feature, y="SalePrice", color="OverallQual", hover_data=["Neighborhood"], color_continuous_scale=[[0,"#9494b8"],[1,"#ffcc99"]])
         show_chart(fig, 470)
     st.markdown('<div class="section-head">FEATURE CORRELATION MATRIX</div>', unsafe_allow_html=True)
     top = train.select_dtypes("number").corr()["SalePrice"].abs().nlargest(12).index
-    fig = px.imshow(train[top].corr(), text_auto=".2f", color_continuous_scale="icefire", aspect="auto")
+    fig = px.imshow(train[top].corr(), text_auto=".2f", color_continuous_scale=[[0,"#9494b8"],[0.5,"#fffaf5"],[1,"#ffcc99"]], aspect="auto")
     show_chart(fig, 520)
     st.caption("The Ames dataset contains property attributes and sale prices. It does not include verified latitude/longitude, live listings, demographic or amenity data; those are intentionally not fabricated here.")
 
@@ -377,14 +406,14 @@ with tabs[4]:
     with l:
         fig = px.scatter(x=actual, y=predicted, labels={"x":"Actual price ($)","y":"Predicted price ($)"})
         lo_axis = float(min(actual.min(), predicted.min())); hi_axis = float(max(actual.max(), predicted.max()))
-        fig.add_trace(go.Scatter(x=[lo_axis,hi_axis], y=[lo_axis,hi_axis], mode="lines", name="Perfect fit", line=dict(color="#8cecf4",dash="dash")))
+        fig.add_trace(go.Scatter(x=[lo_axis,hi_axis], y=[lo_axis,hi_axis], mode="lines", name="Perfect fit", line=dict(color="#b47d55",dash="dash")))
         show_chart(fig, 360)
     with r:
         fig = px.histogram(x=predicted-actual, nbins=35, labels={"x":"Prediction error ($)"})
         show_chart(fig, 360)
     st.markdown('<div class="section-head">LASSO COEFFICIENT MAGNITUDE</div>', unsafe_allow_html=True)
     importance = m.importance().sort_values()
-    fig = px.bar(x=importance.values, y=importance.index, orientation="h", labels={"x":"Coefficient","y":"Feature"}, color=importance.values, color_continuous_scale="Teal")
+    fig = px.bar(x=importance.values, y=importance.index, orientation="h", labels={"x":"Coefficient","y":"Feature"}, color=importance.values, color_continuous_scale=[[0,"#9494b8"],[1,"#ffcc99"]])
     fig.update_layout(showlegend=False, coloraxis_showscale=False)
     show_chart(fig, 500)
     st.caption("These are Lasso model coefficients, not universal causal feature importance. Their signs and magnitudes depend on the encoded/scaled feature representation.")
