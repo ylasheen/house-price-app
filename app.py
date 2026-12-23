@@ -1,4 +1,4 @@
-
+from pathlib import Path
 import numpy as np
 import pandas as pd
 import plotly.express as px
@@ -7,997 +7,329 @@ import streamlit as st
 
 from model import HouseModel, read_csv
 
-
-# =====================================================
-# 1. PAGE CONFIGURATION
-# =====================================================
+ROOT = Path(__file__).resolve().parent
+DATA = ROOT / "data"
+TRAIN_PATH = DATA / "train.csv"
+TEST_PATH = DATA / "test.csv"
 
 st.set_page_config(
     page_title="Ames | Real Estate Intelligence",
     page_icon="🏙️",
     layout="wide",
-    initial_sidebar_state="expanded"
+    initial_sidebar_state="expanded",
 )
 
-
-# =====================================================
-# 2. PREMIUM UI DESIGN
-# =====================================================
-
+# ----------------------------- DESIGN SYSTEM -----------------------------
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-
-html, body, [class*="css"] {
-    font-family: 'Inter', sans-serif;
-}
-
-.stApp {
-    background: #080F1D;
-    color: #F1F5F9;
-}
-
-[data-testid="stSidebar"] {
-    background: #101B2D;
-    border-right: 1px solid #24334A;
-}
-
-[data-testid="stSidebar"] h2 {
-    color: #F8FAFC;
-    font-weight: 800;
-}
-
-.hero {
-    background: linear-gradient(120deg, #14243D, #172F4D, #153C50);
-    padding: 32px;
-    border-radius: 18px;
-    border: 1px solid #294763;
-    margin-bottom: 25px;
-}
-
-.hero h1 {
-    font-size: 36px;
-    font-weight: 800;
-    color: #FFFFFF;
-    margin-bottom: 5px;
-}
-
-.hero p {
-    color: #A8BED3;
-    font-size: 14px;
-}
-
-.eyebrow {
-    color: #38BDF8;
-    font-weight: 700;
-    font-size: 12px;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-}
-
-.section-title {
-    font-size: 21px;
-    font-weight: 700;
-    color: #F8FAFC;
-    margin-top: 20px;
-    margin-bottom: 12px;
-}
-
-.metric-card {
-    background: linear-gradient(145deg, #15243A, #101B2D);
-    border: 1px solid #263B56;
-    border-radius: 15px;
-    padding: 20px;
-    min-height: 115px;
-}
-
-.metric-label {
-    color: #9DB0C7;
-    font-size: 12px;
-    font-weight: 600;
-}
-
-.metric-value {
-    color: #FFFFFF;
-    font-size: 27px;
-    font-weight: 800;
-    margin-top: 10px;
-}
-
-.metric-sub {
-    color: #38BDF8;
-    font-size: 11px;
-    margin-top: 5px;
-}
-
-div[data-testid="stMetric"] {
-    background: #142239;
-    border: 1px solid #2A3E59;
-    padding: 16px;
-    border-radius: 14px;
-}
-
-div[data-testid="stMetricLabel"] {
-    color: #A8BED3;
-}
-
-div[data-testid="stMetricValue"] {
-    color: #FFFFFF;
-}
-
-.stTabs [data-baseweb="tab-list"] {
-    gap: 12px;
-    background: #101B2D;
-    padding: 9px;
-    border-radius: 12px;
-}
-
-.stTabs [data-baseweb="tab"] {
-    color: #AFC1D5;
-    border-radius: 8px;
-    font-weight: 600;
-}
-
-.stTabs [aria-selected="true"] {
-    background: #1E3A5F;
-    color: #38BDF8 !important;
-}
-
-.stButton > button {
-    background: linear-gradient(90deg, #0284C7, #2563EB);
-    color: white;
-    border: none;
-    border-radius: 9px;
-    font-weight: 700;
-    padding: 10px 18px;
-}
-
-.stButton > button:hover {
-    border: 1px solid #38BDF8;
-    color: white;
-}
-
-[data-testid="stDataFrame"] {
-    border: 1px solid #263B56;
-    border-radius: 12px;
-}
-
-hr {
-    border-color: #263B56;
-}
-
-footer {
-    visibility: hidden;
-}
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
+:root { --bg:#080817; --panel:#17172f; --panel2:#20203d; --line:#343456; --muted:#a7a7c2; --cyan:#75e8f4; --blue:#55a9ff; --purple:#9a72ff; }
+html, body, [class*="css"] { font-family:'DM Sans',sans-serif; }
+.stApp { background: radial-gradient(ellipse at 55% -20%, #29234d 0%, #111127 42%, #080817 78%); color:#f5f4ff; }
+[data-testid="stHeader"] { background:transparent; }
+[data-testid="stSidebar"] { background:linear-gradient(180deg,#17172f,#111126); border-right:1px solid #30304d; }
+[data-testid="stSidebar"] > div { padding-top:1.2rem; }
+.block-container { padding-top:1.35rem; padding-bottom:2rem; max-width:1600px; }
+.hero { padding:25px 29px; border:1px solid #45436d; border-radius:19px; background:linear-gradient(112deg,rgba(48,39,85,.96),rgba(24,39,70,.96) 58%,rgba(20,68,86,.88)); box-shadow:0 15px 45px #0005; margin-bottom:18px; }
+.kicker { color:#8cecf4; font-size:11px; font-weight:800; letter-spacing:2.2px; }
+.hero h1 { font-size:32px; line-height:1.2; font-weight:800; margin:7px 0 5px; color:#fff; }
+.hero p { color:#c2c2dc; margin:0; font-size:13px; }
+.section-head { font-size:17px; font-weight:800; color:#f6f4ff; margin:10px 0 12px; }
+.panel { background:linear-gradient(145deg,rgba(34,34,63,.96),rgba(22,28,52,.96)); border:1px solid #3a3a60; border-radius:15px; padding:17px 18px; box-shadow:0 8px 25px #0002; }
+.panel-label { color:#aaaac5; font-size:11px; font-weight:700; letter-spacing:1px; text-transform:uppercase; }
+.panel-value { color:#fff; font-size:25px; font-weight:800; margin-top:8px; line-height:1.2; }
+.panel-note { color:#83e6e9; font-size:11px; margin-top:5px; }
+.stTabs [data-baseweb="tab-list"] { gap:7px; background:rgba(25,25,48,.8); padding:7px; border:1px solid #343454; border-radius:12px; }
+.stTabs [data-baseweb="tab"] { color:#b8b8d0; border-radius:8px; padding:9px 14px; font-weight:700; }
+.stTabs [aria-selected="true"] { background:#35345d; color:#8cecf4 !important; }
+.stButton>button, .stDownloadButton>button { background:linear-gradient(100deg,#557fd1,#7561c9); color:white; border:1px solid #8294e0; border-radius:9px; font-weight:700; min-height:40px; }
+.stButton>button:hover, .stDownloadButton>button:hover { border-color:#8cecf4; color:white; }
+.stTextInput input, .stNumberInput input, .stSelectbox div[data-baseweb="select"] > div { background:#17172f; }
+[data-testid="stMetric"] { background:linear-gradient(145deg,#252545,#1b2039); border:1px solid #424268; border-radius:13px; padding:14px 16px; }
+[data-testid="stMetricLabel"] { color:#b8b8d0; }
+[data-testid="stMetricValue"] { color:#fff; }
+[data-testid="stDataFrame"] { border:1px solid #3a3a60; border-radius:12px; overflow:hidden; }
+hr { border-color:#373752; }
+.small-muted { color:#aaaac5; font-size:12px; }
+.tag { display:inline-block; padding:5px 9px; border:1px solid #4c4a78; border-radius:20px; color:#b8f5f5; font-size:10px; font-weight:700; margin-right:5px; }
+footer { visibility:hidden; }
 </style>
 """, unsafe_allow_html=True)
 
+# ----------------------------- MODEL LOADING -----------------------------
+@st.cache_resource(show_spinner="Training and preparing the Ames valuation engine...")
+def load_model():
+    return HouseModel(read_csv(TRAIN_PATH), read_csv(TEST_PATH))
 
-# =====================================================
-# 3. LOAD MACHINE LEARNING MODELS
-# =====================================================
-
-@st.cache_resource(show_spinner="Loading AI models...")
-def load_models():
-    return HouseModel(
-        read_csv("data/train.csv"),
-        read_csv("data/test.csv")
-    )
-
-
-m = load_models()
-
+m = load_model()
 train = m.train
-
+hoods = sorted(train["Neighborhood"].dropna().unique().tolist())
 QUAL = ["Po", "Fa", "TA", "Gd", "Ex"]
+QUAL_NAMES = dict(zip(QUAL, ["Poor", "Fair", "Typical", "Good", "Excellent"]))
 
-QUAL_NAMES = {
-    "Po": "Poor",
-    "Fa": "Fair",
-    "TA": "Typical",
-    "Gd": "Good",
-    "Ex": "Excellent"
-}
+# ----------------------------- SIDEBAR INPUTS -----------------------------
+with st.sidebar:
+    st.markdown("## 🏙️ Property Studio")
+    st.caption("LIVE PROPERTY VALUATION CONTROLS")
+    st.divider()
+    st.markdown("**01 / LOCATION**")
+    hood = st.selectbox("Neighborhood", hoods, index=min(12, len(hoods)-1))
+    st.markdown("**02 / PROPERTY PROFILE**")
+    qual = st.slider("Overall quality", 1, 10, 6)
+    cond = st.slider("Overall condition", 1, 10, 5)
+    kitchen = st.select_slider("Kitchen quality", options=QUAL, value="TA", format_func=QUAL_NAMES.get)
+    st.markdown("**03 / SIZE & LAYOUT**")
+    area = st.slider("Living area (sq ft)", 400, 4500, 1500, 50)
+    bsmt = st.slider("Basement area (sq ft)", 0, 3000, 1000, 50)
+    lot = st.number_input("Lot area (sq ft)", 1000, 100000, 9500, 500)
+    beds = st.slider("Bedrooms", 0, 8, 3)
+    full = st.slider("Full bathrooms", 0, 4, 2)
+    half = st.slider("Half bathrooms", 0, 2, 0)
+    st.markdown("**04 / FEATURES**")
+    cars = st.slider("Garage capacity", 0, 4, 2)
+    fire = st.slider("Fireplaces", 0, 3, 1)
+    air = st.toggle("Central air conditioning", True)
+    st.markdown("**05 / PROPERTY AGE**")
+    year = st.slider("Year built", 1872, 2010, 1975)
+    remod = st.slider("Year remodeled", 1950, 2010, max(1995, year))
+    st.divider()
+    st.caption("AMES, IOWA · TRAINED ML ENSEMBLE")
 
+# ----------------------------- BUILD RAW ROW -----------------------------
+typical = train.drop(columns=["Id", "SalePrice"]).mode().iloc[0]
+numeric_cols = train.drop(columns=["Id", "SalePrice"]).select_dtypes("number").columns
+typical[numeric_cols] = train[numeric_cols].median().round()
+second_floor = int(typical["2ndFlrSF"]) if area < 1200 else int(area * .30)
+house = typical.copy()
+house.update(pd.Series({
+    "Neighborhood": hood, "OverallQual": qual, "OverallCond": cond,
+    "GrLivArea": area, "1stFlrSF": max(0, area-second_floor), "2ndFlrSF": second_floor,
+    "TotalBsmtSF": bsmt, "BsmtUnfSF": bsmt, "BsmtFinSF1": 0, "BsmtFinSF2": 0,
+    "LotArea": lot, "YearBuilt": year, "YearRemodAdd": max(remod, year),
+    "GarageYrBlt": year, "BedroomAbvGr": beds, "FullBath": full, "HalfBath": half,
+    "GarageCars": cars, "GarageArea": cars*270, "KitchenQual": kitchen,
+    "Fireplaces": fire, "CentralAir": "Y" if air else "N",
+}))
+row = house.to_frame().T.infer_objects()
+pred = m.predict(row).iloc[0]
+price = float(pred["Blend"])
+low, high = price * np.exp(np.quantile(m.log_resid, [0.1, 0.9]))
+percentile = float((train.SalePrice < price).mean() * 100)
 
-# =====================================================
-# 4. HELPER FUNCTIONS
-# =====================================================
+if "portfolio" not in st.session_state:
+    st.session_state.portfolio = []
 
-def money(value):
-    return f"${value:,.0f}"
+# ----------------------------- HELPERS -----------------------------
+def money(v):
+    return f"${float(v):,.0f}"
 
-
-def make_chart(fig, height=380):
+def chart_theme(fig, height=330):
     fig.update_layout(
-        template="plotly_dark",
-        paper_bgcolor="#101B2D",
-        plot_bgcolor="#101B2D",
-        font=dict(color="#DCE7F3"),
-        margin=dict(l=20, r=20, t=55, b=20),
-        height=height,
+        template="plotly_dark", paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(9,12,30,.18)",
+        font=dict(family="DM Sans", color="#dcdcf0", size=11),
+        margin=dict(l=15, r=15, t=48, b=18), height=height,
         legend=dict(bgcolor="rgba(0,0,0,0)")
     )
-    fig.update_xaxes(gridcolor="#263B56")
-    fig.update_yaxes(gridcolor="#263B56")
-    st.plotly_chart(fig, use_container_width=True)
+    fig.update_xaxes(gridcolor="#343451", zerolinecolor="#343451")
+    fig.update_yaxes(gridcolor="#343451", zerolinecolor="#343451")
+    return fig
 
+def show_chart(fig, height=330):
+    st.plotly_chart(chart_theme(fig, height), use_container_width=True, config={"displayModeBar": False})
 
-def metric_card(label, value, subtitle):
-    st.markdown(f"""
-    <div class="metric-card">
-        <div class="metric-label">{label}</div>
-        <div class="metric-value">{value}</div>
-        <div class="metric-sub">{subtitle}</div>
-    </div>
-    """, unsafe_allow_html=True)
+def panel(label, value, note):
+    st.markdown(f'<div class="panel"><div class="panel-label">{label}</div><div class="panel-value">{value}</div><div class="panel-note">{note}</div></div>', unsafe_allow_html=True)
 
-
-def get_house_row():
-    typical = train.drop(
-        columns=["Id", "SalePrice"]
-    ).mode().iloc[0]
-
-    numeric = train.drop(
-        columns=["Id", "SalePrice"]
-    ).select_dtypes("number").columns
-
-    typical[numeric] = train[numeric].median().round()
-
-    second = int(typical["2ndFlrSF"]) if area < 1200 else int(area * 0.3)
-
-    house = typical.copy()
-
-    house.update(pd.Series({
-        "Neighborhood": hood,
-        "OverallQual": qual,
-        "OverallCond": cond,
-        "GrLivArea": area,
-        "1stFlrSF": area - second,
-        "2ndFlrSF": second,
-        "TotalBsmtSF": bsmt,
-        "BsmtUnfSF": bsmt,
-        "BsmtFinSF1": 0,
-        "BsmtFinSF2": 0,
-        "LotArea": lot,
-        "YearBuilt": year,
-        "YearRemodAdd": max(remod, year),
-        "GarageYrBlt": year,
-        "BedroomAbvGr": beds,
-        "FullBath": full,
-        "HalfBath": half,
-        "GarageCars": cars,
-        "GarageArea": cars * 270,
-        "KitchenQual": kitchen,
-        "Fireplaces": fire,
-        "CentralAir": "Y" if air else "N"
-    }))
-
-    return house.to_frame().T.infer_objects(), second
-
-
-# =====================================================
-# 5. SIDEBAR - PROPERTY INPUT
-# =====================================================
-
-with st.sidebar:
-
-    st.markdown("## 🏠 Property Studio")
-    st.caption("Configure your property")
-
-    st.divider()
-
-    st.markdown("### 📍 Location")
-
-    hoods = sorted(train.Neighborhood.unique())
-
-    hood = st.selectbox(
-        "Neighborhood",
-        hoods,
-        index=min(12, len(hoods) - 1)
-    )
-
-    st.markdown("### 🏡 Property Quality")
-
-    qual = st.slider("Overall Quality", 1, 10, 6)
-    cond = st.slider("Overall Condition", 1, 10, 5)
-
-    kitchen = st.select_slider(
-        "Kitchen Quality",
-        options=QUAL,
-        value="TA",
-        format_func=QUAL_NAMES.get
-    )
-
-    st.divider()
-
-    st.markdown("### 📐 Property Size")
-
-    area = st.slider("Living Area (sq ft)", 400, 4500, 1500, 50)
-    bsmt = st.slider("Basement Area", 0, 3000, 1000, 50)
-    lot = st.number_input("Lot Area", 1000, 100000, 9500, 500)
-
-    st.divider()
-
-    st.markdown("### 🛏️ Rooms & Facilities")
-
-    beds = st.slider("Bedrooms", 0, 8, 3)
-    full = st.slider("Full Bathrooms", 0, 4, 2)
-    half = st.slider("Half Bathrooms", 0, 2, 0)
-    cars = st.slider("Garage Capacity", 0, 4, 2)
-    fire = st.slider("Fireplaces", 0, 3, 1)
-    air = st.toggle("Central Air Conditioning", True)
-
-    st.divider()
-
-    st.markdown("### 📅 Construction")
-
-    year = st.slider("Year Built", 1872, 2010, 1975)
-    remod = st.slider(
-        "Year Remodeled",
-        1950,
-        2010,
-        max(1995, year)
-    )
-
-    st.divider()
-    st.caption("Powered by Ames Machine Learning Engine")
-
-
-# =====================================================
-# 6. GENERATE PREDICTION
-# =====================================================
-
-row, second = get_house_row()
-
-pred = m.predict(row).iloc[0]
-
-price = float(pred["Blend"])
-
-low, high = price * np.exp(
-    np.quantile(m.log_resid, [0.1, 0.9])
-)
-
-percentile = (train.SalePrice < price).mean() * 100
-
-# Session state
-if "saved" not in st.session_state:
-    st.session_state.saved = []
-
-
-# =====================================================
-# 7. HEADER
-# =====================================================
-
-st.markdown("""
+# ----------------------------- HEADER -----------------------------
+st.markdown(f"""
 <div class="hero">
-    <div class="eyebrow">REAL ESTATE INTELLIGENCE PLATFORM</div>
-    <h1>🏙️ Ames Price Studio</h1>
-    <p>
-        AI-powered property valuation, market intelligence
-        and predictive real estate analytics.
-    </p>
+  <div class="kicker">REAL ESTATE · DATA INTELLIGENCE · AMES, IOWA</div>
+  <h1>Property Intelligence Dashboard</h1>
+  <p>AI-assisted home valuation, neighborhood insights and market analytics in one workspace.</p>
+  <div style="margin-top:13px"><span class="tag">4 ML MODELS + BLEND</span><span class="tag">LIVE WHAT-IF SIMULATOR</span><span class="tag">MARKET DATASET</span></div>
 </div>
 """, unsafe_allow_html=True)
 
+# KPI strip
+k1, k2, k3, k4 = st.columns(4)
+with k1: panel("ESTIMATED PROPERTY VALUE", money(price), "Ensemble model estimate")
+with k2: panel("ESTIMATED VALUE RANGE", f"{money(low)} – {money(high)}", "80% historical residual interval")
+with k3: panel("MARKET PERCENTILE", f"{percentile:.0f}th", "Compared with training sales")
+with k4: panel("LIVING AREA", f"{area:,} <span style='font-size:13px'>sq ft</span>", f"{beds} bedrooms · {full + half} bathrooms")
 
-# =====================================================
-# 8. NAVIGATION
-# =====================================================
+st.markdown("<div style='height:13px'></div>", unsafe_allow_html=True)
+tabs = st.tabs(["⌂ Overview", "◎ Valuation Lab", "⌁ Market Intelligence", "✧ Model Center", "▦ Portfolio", "⇧ Batch Studio"])
 
-tabs = st.tabs([
-    "📊 Overview",
-    "💰 Price Prediction",
-    "🔬 What-If Analysis",
-    "🌎 Market Intelligence",
-    "🤖 AI Models",
-    "🏘️ Portfolio",
-    "📁 Batch Prediction"
-])
-
-
-# =====================================================
-# TAB 1 - OVERVIEW
-# =====================================================
-
+# ----------------------------- OVERVIEW -----------------------------
 with tabs[0]:
-
-    st.markdown("### Executive Overview")
-    st.caption("Your property valuation at a glance.")
-
-    a, b, c, d = st.columns(4)
-
-    with a:
-        metric_card(
-            "ESTIMATED VALUE",
-            money(price),
-            "AI predicted market value"
-        )
-
-    with b:
-        metric_card(
-            "LOWER ESTIMATE",
-            money(low),
-            "10th percentile"
-        )
-
-    with c:
-        metric_card(
-            "UPPER ESTIMATE",
-            money(high),
-            "90th percentile"
-        )
-
-    with d:
-        metric_card(
-            "MARKET POSITION",
-            f"{percentile:.0f}%",
-            "Sales priced below this estimate"
-        )
-
-    st.markdown("### 📈 Market Position")
-
-    left, right = st.columns(2)
-
+    left, right = st.columns([1.75, 1])
     with left:
-
-        fig = px.histogram(
-            train,
-            x="SalePrice",
-            nbins=50,
-            title="Property Price Distribution",
-            labels={"SalePrice": "Sale Price"}
-        )
-
-        fig.add_vline(
-            x=price,
-            line_color="#F59E0B",
-            line_width=3,
-            annotation_text="Your Property"
-        )
-
-        make_chart(fig)
-
+        st.markdown('<div class="section-head">PRICE DISTRIBUTION / YOUR POSITION</div>', unsafe_allow_html=True)
+        fig = px.histogram(train, x="SalePrice", nbins=48, color_discrete_sequence=["#5c9ce8"])
+        fig.add_vline(x=price, line_color="#8cecf4", line_width=3, annotation_text="YOUR ESTIMATE", annotation_font_color="#8cecf4")
+        show_chart(fig, 350)
     with right:
+        st.markdown('<div class="section-head">MODEL CONSENSUS</div>', unsafe_allow_html=True)
+        model_values = pred.drop("Blend")
+        fig = px.bar(x=model_values.index, y=model_values.values, color=model_values.index,
+                     color_discrete_sequence=["#8b70e8", "#54c4db", "#648fe2", "#b078d9"],
+                     labels={"x":"Model", "y":"Estimated price ($)"})
+        fig.update_layout(showlegend=False)
+        show_chart(fig, 350)
+    st.markdown('<div class="section-head">NEIGHBORHOOD SNAPSHOT</div>', unsafe_allow_html=True)
+    ndata = train[train.Neighborhood == hood]
+    a,b,c,d = st.columns(4)
+    a.metric("Recorded sales", f"{len(ndata):,}")
+    b.metric("Median sale price", money(ndata.SalePrice.median()) if len(ndata) else "N/A")
+    c.metric("Median living area", f"{ndata.GrLivArea.median():,.0f} sq ft" if len(ndata) else "N/A")
+    d.metric("Median quality", f"{ndata.OverallQual.median():.1f}/10" if len(ndata) else "N/A")
+    st.markdown('<div class="section-head">MOST SIMILAR SOLD PROPERTIES</div>', unsafe_allow_html=True)
+    distance = (((train.GrLivArea-area)/500)**2 + (train.OverallQual-qual)**2 + ((train.YearBuilt-year)/20)**2 + 2*(train.Neighborhood != hood))
+    similar = train.loc[distance.nsmallest(8).index, ["Neighborhood","GrLivArea","OverallQual","YearBuilt","SalePrice"]].copy()
+    similar["SalePrice"] = similar.SalePrice.map(money)
+    st.dataframe(similar, hide_index=True, use_container_width=True)
 
-        model_prices = pred.drop("Blend")
-
-        fig = px.bar(
-            x=model_prices.index,
-            y=model_prices.values,
-            title="Prediction by AI Model",
-            labels={"x": "Model", "y": "Predicted Price"}
-        )
-
-        make_chart(fig)
-
-    st.markdown("### 🏡 Similar Properties")
-
-    dist = (
-        ((train.GrLivArea - area) / 500) ** 2
-        + (train.OverallQual - qual) ** 2
-        + ((train.YearBuilt - year) / 20) ** 2
-        + 2 * (train.Neighborhood != hood)
-    )
-
-    cols = [
-        "Neighborhood",
-        "GrLivArea",
-        "OverallQual",
-        "YearBuilt",
-        "SalePrice"
-    ]
-
-    similar = train.loc[
-        dist.nsmallest(10).index,
-        cols
-    ].copy()
-
-    st.dataframe(
-        similar.style.format({
-            "SalePrice": "${:,.0f}",
-            "GrLivArea": "{:,.0f}"
-        }),
-        use_container_width=True,
-        hide_index=True
-    )
-
-
-# =====================================================
-# TAB 2 - PRICE PREDICTION
-# =====================================================
-
+# ----------------------------- VALUATION LAB -----------------------------
 with tabs[1]:
-
-    st.markdown("### 💰 Property Valuation")
-    st.caption("Detailed AI-powered price estimation.")
-
-    st.metric(
-        "Predicted Property Value",
-        money(price),
-        help="Blend prediction from the trained models."
-    )
-
-    st.success(
-        f"Estimated price range: {money(low)} – {money(high)}"
-    )
-
-    st.markdown("### Property Summary")
-
-    summary = pd.DataFrame({
-        "Feature": [
-            "Neighborhood",
-            "Living Area",
-            "Basement",
-            "Overall Quality",
-            "Bedrooms",
-            "Bathrooms",
-            "Garage",
-            "Year Built",
-            "Kitchen Quality"
-        ],
-        "Value": [
-            hood,
-            f"{area:,} sq ft",
-            f"{bsmt:,} sq ft",
-            f"{qual}/10",
-            beds,
-            full + half,
-            f"{cars} Cars",
-            year,
-            QUAL_NAMES[kitchen]
-        ]
-    })
-
-    st.dataframe(
-        summary,
-        hide_index=True,
-        use_container_width=True
-    )
-
-    report = pd.DataFrame([{
-        "Neighborhood": hood,
-        "LivingArea": area,
-        "BasementArea": bsmt,
-        "Quality": qual,
-        "Condition": cond,
-        "Bedrooms": beds,
-        "FullBath": full,
-        "HalfBath": half,
-        "GarageCars": cars,
-        "YearBuilt": year,
-        "EstimatedPrice": round(price),
-        "LowerEstimate": round(low),
-        "UpperEstimate": round(high)
-    }])
-
-    st.download_button(
-        "⬇️ Download Property Report (CSV)",
-        report.to_csv(index=False),
-        "property_report.csv",
-        "text/csv"
-    )
-
-
-# =====================================================
-# TAB 3 - WHAT IF ANALYSIS
-# =====================================================
-
-with tabs[2]:
-
-    st.markdown("### 🔬 What-If Simulator")
-    st.caption(
-        "Explore how changing property characteristics affects predictions."
-    )
-
-    options = {
-        "Living Area": ("GrLivArea", np.arange(600, 4001, 100)),
-        "Overall Quality": ("OverallQual", np.arange(1, 11)),
-        "Year Built": ("YearBuilt", np.arange(1900, 2011, 5)),
-        "Garage Capacity": ("GarageCars", np.arange(0, 5))
-    }
-
-    pick = st.selectbox(
-        "Select a feature to simulate",
-        list(options)
-    )
-
-    col, values = options[pick]
-
-    grid = pd.concat(
-        [row] * len(values),
-        ignore_index=True
-    )
-
-    grid[col] = values
-
-    if col == "GrLivArea":
-        grid["1stFlrSF"] = values - second
-
-    if col == "GarageCars":
-        grid["GarageArea"] = values * 270
-
-    if col == "YearBuilt":
+    st.markdown('<div class="section-head">PROPERTY VALUATION CALCULATOR</div>', unsafe_allow_html=True)
+    c1,c2 = st.columns([1.1,1])
+    with c1:
+        st.markdown("**Financing assumptions**")
+        down_pct = st.slider("Down payment", 0, 80, 20, 5, format="%d%%")
+        annual_rate = st.number_input("Annual interest rate (%)", min_value=0.0, max_value=30.0, value=6.5, step=.25)
+        term_years = st.select_slider("Mortgage term", options=[10,15,20,25,30], value=30, format_func=lambda x:f"{x} years")
+        principal = price * (1-down_pct/100)
+        monthly_rate = annual_rate/100/12
+        months = term_years*12
+        if monthly_rate == 0:
+            payment = principal/months
+        else:
+            payment = principal * monthly_rate * (1+monthly_rate)**months / ((1+monthly_rate)**months-1)
+        st.markdown("**Estimated financing**")
+        x,y = st.columns(2)
+        x.metric("Down payment", money(price*down_pct/100))
+        y.metric("Loan amount", money(principal))
+        st.metric("Estimated monthly payment", f"${payment:,.2f}")
+        st.caption("Illustrative principal-and-interest calculation only; excludes taxes, insurance, fees and lender-specific terms.")
+    with c2:
+        st.markdown("**Valuation breakdown**")
+        fig = go.Figure(data=[go.Pie(labels=["Down payment","Financed amount"], values=[price*down_pct/100, principal], hole=.68,
+                                     marker=dict(colors=["#8d70e8","#64d6e5"]), textinfo="label+percent")])
+        fig.update_layout(annotations=[dict(text=money(price), x=.5, y=.5, font_size=19, showarrow=False)], showlegend=True)
+        show_chart(fig, 300)
+    st.divider()
+    st.markdown('<div class="section-head">WHAT-IF PROPERTY SIMULATOR</div>', unsafe_allow_html=True)
+    choices = {"Living area":("GrLivArea",np.arange(600,4001,100)), "Overall quality":("OverallQual",np.arange(1,11)), "Year built":("YearBuilt",np.arange(1900,2011,5)), "Garage capacity":("GarageCars",np.arange(0,5))}
+    chosen = st.selectbox("Choose one variable to change", list(choices))
+    feature, values = choices[chosen]
+    grid = pd.concat([row]*len(values), ignore_index=True)
+    grid[feature] = values
+    if feature == "GrLivArea": grid["1stFlrSF"] = np.maximum(0, values-second_floor)
+    if feature == "GarageCars": grid["GarageArea"] = values*270
+    if feature == "YearBuilt":
         grid["YearRemodAdd"] = np.maximum(values, remod)
         grid["GarageYrBlt"] = values
-
     simulated = m.predict(grid)["Blend"]
+    fig = px.line(x=values, y=simulated, markers=True, labels={"x":chosen,"y":"Predicted price ($)"})
+    fig.add_hline(y=price, line_dash="dot", line_color="#8cecf4", annotation_text="Current estimate")
+    show_chart(fig, 360)
+    st.info("The simulator changes one input at a time while holding the other inputs constant. This is model sensitivity, not proof of a causal effect.")
 
-    fig = px.line(
-        x=values,
-        y=simulated,
-        markers=True,
-        title=f"Impact of {pick} on Property Value",
-        labels={
-            "x": pick,
-            "y": "Estimated Price ($)"
-        }
-    )
+# ----------------------------- MARKET INTELLIGENCE -----------------------------
+with tabs[2]:
+    st.markdown('<div class="section-head">AMES MARKET OVERVIEW</div>', unsafe_allow_html=True)
+    selected = st.multiselect("Filter neighborhoods", hoods, default=[])
+    market = train[train.Neighborhood.isin(selected)] if selected else train
+    a,b,c,d = st.columns(4)
+    a.metric("Properties", f"{len(market):,}")
+    b.metric("Median sale price", money(market.SalePrice.median()))
+    c.metric("Median price / sq ft", money((market.SalePrice/market.GrLivArea).median()))
+    d.metric("Median living area", f"{market.GrLivArea.median():,.0f} sq ft")
+    l,r = st.columns(2)
+    with l:
+        med = market.groupby("Neighborhood").SalePrice.median().sort_values()
+        fig = px.bar(med, orientation="h", labels={"value":"Median price ($)","Neighborhood":"Neighborhood"})
+        show_chart(fig, 470)
+    with r:
+        numeric = train.select_dtypes("number").columns.drop(["Id","SalePrice"])
+        feature = st.selectbox("Compare sale price against", numeric, index=list(numeric).index("GrLivArea"))
+        fig = px.scatter(market, x=feature, y="SalePrice", color="OverallQual", hover_data=["Neighborhood"], color_continuous_scale="teal")
+        show_chart(fig, 470)
+    st.markdown('<div class="section-head">FEATURE CORRELATION MATRIX</div>', unsafe_allow_html=True)
+    top = train.select_dtypes("number").corr()["SalePrice"].abs().nlargest(12).index
+    fig = px.imshow(train[top].corr(), text_auto=".2f", color_continuous_scale="icefire", aspect="auto")
+    show_chart(fig, 520)
+    st.caption("The Ames dataset contains property attributes and sale prices. It does not include verified latitude/longitude, live listings, demographic or amenity data; those are intentionally not fabricated here.")
 
-    fig.add_hline(
-        y=price,
-        line_dash="dash",
-        line_color="#F59E0B",
-        annotation_text="Current Estimate"
-    )
-
-    make_chart(fig, 450)
-
-    st.info(
-        "This simulation changes one feature at a time while keeping "
-        "other property inputs fixed. It shows model sensitivity, "
-        "not a guaranteed causal effect."
-    )
-
-
-# =====================================================
-# TAB 4 - MARKET INTELLIGENCE
-# =====================================================
-
+# ----------------------------- MODEL CENTER -----------------------------
 with tabs[3]:
-
-    st.markdown("### 🌎 Real Estate Market Intelligence")
-
-    hoods_filter = st.multiselect(
-        "Filter Neighborhoods",
-        hoods
-    )
-
-    data = (
-        train[train.Neighborhood.isin(hoods_filter)]
-        if hoods_filter else train
-    )
-
-    a, b, c = st.columns(3)
-
-    a.metric("Total Properties", f"{len(data):,}")
-
-    b.metric(
-        "Median House Price",
-        money(data.SalePrice.median())
-    )
-
-    c.metric(
-        "Median Price / Sq Ft",
-        money((data.SalePrice / data.GrLivArea).median())
-    )
-
-    st.markdown("### Neighborhood Comparison")
-
-    med = (
-        data.groupby("Neighborhood")
-        .SalePrice.median()
-        .sort_values()
-    )
-
-    fig = px.bar(
-        med,
-        title="Median Price by Neighborhood",
-        labels={
-            "value": "Median Price ($)",
-            "Neighborhood": "Neighborhood"
-        }
-    )
-
-    make_chart(fig, 450)
-
-    st.markdown("### Price Relationship Analysis")
-
-    numeric = train.select_dtypes("number").columns.drop(
-        ["Id", "SalePrice"]
-    )
-
-    feat = st.selectbox(
-        "Choose a property feature",
-        numeric,
-        index=list(numeric).index("GrLivArea")
-    )
-
-    fig = px.scatter(
-        data,
-        x=feat,
-        y="SalePrice",
-        color="OverallQual",
-        hover_data=["Neighborhood"],
-        title=f"{feat} vs Sale Price"
-    )
-
-    make_chart(fig, 450)
-
-    st.markdown("### Correlation Intelligence")
-
-    top = (
-        train.select_dtypes("number")
-        .corr()["SalePrice"]
-        .abs()
-        .nlargest(10)
-        .index
-    )
-
-    fig = px.imshow(
-        train[top].corr(),
-        text_auto=".2f",
-        title="Correlation Between Top Numerical Features",
-        height=600
-    )
-
-    make_chart(fig, 600)
-
-
-# =====================================================
-# TAB 5 - AI MODELS
-# =====================================================
-
-with tabs[4]:
-
-    st.markdown("### 🤖 Machine Learning Performance")
-    st.caption("Evaluation results on the held-out test dataset.")
-
+    st.markdown('<div class="section-head">MODEL PERFORMANCE / HELD-OUT TEST SET</div>', unsafe_allow_html=True)
     metrics = m.metrics.copy()
+    st.dataframe(metrics.style.format({"R2":"{:.3f}","MAE":"${:,.0f}","RMSE":"${:,.0f}","RMSLE":"{:.4f}"}), use_container_width=True)
+    model_name = st.selectbox("Inspect model diagnostics", list(m.metrics.index))
+    actual = np.asarray(m.actual)
+    predicted = np.asarray(m.test_pred[model_name])
+    l,r = st.columns(2)
+    with l:
+        fig = px.scatter(x=actual, y=predicted, labels={"x":"Actual price ($)","y":"Predicted price ($)"})
+        lo_axis = float(min(actual.min(), predicted.min())); hi_axis = float(max(actual.max(), predicted.max()))
+        fig.add_trace(go.Scatter(x=[lo_axis,hi_axis], y=[lo_axis,hi_axis], mode="lines", name="Perfect fit", line=dict(color="#8cecf4",dash="dash")))
+        show_chart(fig, 360)
+    with r:
+        fig = px.histogram(x=predicted-actual, nbins=35, labels={"x":"Prediction error ($)"})
+        show_chart(fig, 360)
+    st.markdown('<div class="section-head">LASSO COEFFICIENT MAGNITUDE</div>', unsafe_allow_html=True)
+    importance = m.importance().sort_values()
+    fig = px.bar(x=importance.values, y=importance.index, orientation="h", labels={"x":"Coefficient","y":"Feature"}, color=importance.values, color_continuous_scale="Teal")
+    fig.update_layout(showlegend=False, coloraxis_showscale=False)
+    show_chart(fig, 500)
+    st.caption("These are Lasso model coefficients, not universal causal feature importance. Their signs and magnitudes depend on the encoded/scaled feature representation.")
 
-    st.dataframe(
-        metrics.style.format({
-            "R2": "{:.3f}",
-            "MAE": "${:,.0f}",
-            "RMSE": "${:,.0f}",
-            "RMSLE": "{:.4f}"
-        }),
-        use_container_width=True
-    )
-
-    model_name = st.selectbox(
-        "Inspect Model",
-        list(m.metrics.index)
-    )
-
-    p = m.test_pred[model_name]
-
-    left, right = st.columns(2)
-
-    with left:
-
-        fig = px.scatter(
-            x=m.actual,
-            y=p,
-            title="Actual vs Predicted Prices",
-            labels={
-                "x": "Actual Price",
-                "y": "Predicted Price"
-            }
-        )
-
-        fig.add_trace(
-            go.Scatter(
-                x=[5e4, 6e5],
-                y=[5e4, 6e5],
-                mode="lines",
-                name="Perfect Prediction",
-                line=dict(dash="dash")
-            )
-        )
-
-        make_chart(fig)
-
-    with right:
-
-        fig = px.histogram(
-            x=p - m.actual,
-            nbins=35,
-            title="Prediction Error Distribution",
-            labels={"x": "Error ($)"}
-        )
-
-        make_chart(fig)
-
-    st.markdown("### Feature Importance")
-
-    importance = m.importance()
-
-    fig = px.bar(
-        importance,
-        orientation="h",
-        title="Strongest Lasso Coefficients"
-    )
-
-    make_chart(fig, 550)
-
-    st.info(
-        "R² measures explained variance. MAE and RMSE measure "
-        "prediction errors. RMSLE evaluates errors on a logarithmic scale."
-    )
-
-
-# =====================================================
-# TAB 6 - PROPERTY PORTFOLIO
-# =====================================================
-
-with tabs[5]:
-
-    st.markdown("### 🏘️ Property Portfolio")
-    st.caption("Save, manage and compare your property valuations.")
-
-    name = st.text_input(
-        "Property Name",
-        f"Property {len(st.session_state.saved) + 1}"
-    )
-
-    col1, col2 = st.columns(2)
-
-    with col1:
-
-        if st.button(
-            "➕ Save Current Property",
-            use_container_width=True
-        ):
-
-            st.session_state.saved.append({
-                "Name": name,
-                "Neighborhood": hood,
-                "Price": round(price),
-                "Area": area,
-                "Quality": qual,
-                "Year": year
-            })
-
-            st.success("Property saved successfully!")
-
-    with col2:
-
-        if st.button(
-            "🗑️ Clear Portfolio",
-            use_container_width=True
-        ):
-
-            st.session_state.saved.clear()
+# ----------------------------- PORTFOLIO -----------------------------
+with tabs[4]:
+    st.markdown('<div class="section-head">SAVED PROPERTY PORTFOLIO</div>', unsafe_allow_html=True)
+    property_name = st.text_input("Property label", f"Property {len(st.session_state.portfolio)+1}")
+    a,b = st.columns(2)
+    with a:
+        if st.button("＋ Save current valuation", use_container_width=True):
+            st.session_state.portfolio.append({"Name":property_name.strip() or f"Property {len(st.session_state.portfolio)+1}","Neighborhood":hood,"Estimated price":round(price),"Living area":area,"Quality":qual,"Year built":year})
+            st.success("Saved to this session's portfolio.")
+    with b:
+        if st.button("Clear portfolio", use_container_width=True):
+            st.session_state.portfolio.clear()
             st.rerun()
-
-    if st.session_state.saved:
-
-        portfolio = pd.DataFrame(
-            st.session_state.saved
-        )
-
-        st.dataframe(
-            portfolio,
-            use_container_width=True,
-            hide_index=True
-        )
-
-        fig = px.bar(
-            portfolio,
-            x="Name",
-            y="Price",
-            color="Neighborhood",
-            title="Portfolio Valuation Comparison"
-        )
-
-        make_chart(fig)
-
-        st.download_button(
-            "⬇️ Export Portfolio",
-            portfolio.to_csv(index=False),
-            "property_portfolio.csv",
-            "text/csv"
-        )
-
+    if st.session_state.portfolio:
+        portfolio = pd.DataFrame(st.session_state.portfolio)
+        st.dataframe(portfolio, hide_index=True, use_container_width=True)
+        fig = px.bar(portfolio, x="Name", y="Estimated price", color="Neighborhood")
+        show_chart(fig, 340)
+        st.download_button("Download portfolio CSV", portfolio.to_csv(index=False), "ames_property_portfolio.csv", "text/csv")
     else:
+        st.info("Save valuations from the current sidebar inputs to compare properties here. Portfolio entries remain available for this browser session.")
 
-        st.info(
-            "Your portfolio is empty. Save a property to start comparing."
-        )
-
-
-# =====================================================
-# TAB 7 - BATCH PREDICTION
-# =====================================================
-
-with tabs[6]:
-
-    st.markdown("### 📁 Batch Property Prediction")
-
-    st.write(
-        "Upload a CSV file containing the same input columns "
-        "as the original test dataset."
-    )
-
-    sample = read_csv("data/test.csv").head(20)
-
-    st.download_button(
-        "⬇️ Download Sample CSV",
-        sample.to_csv(index=False, na_rep="NA"),
-        "sample_properties.csv",
-        "text/csv"
-    )
-
-    uploaded = st.file_uploader(
-        "Upload Your Property Dataset",
-        type=["csv"]
-    )
-
-    if uploaded:
-
+# ----------------------------- BATCH -----------------------------
+with tabs[5]:
+    st.markdown('<div class="section-head">BATCH VALUATION WORKSPACE</div>', unsafe_allow_html=True)
+    st.write("Upload a CSV with the same feature columns as the Ames test dataset.")
+    sample = read_csv(TEST_PATH).head(20)
+    st.download_button("Download sample CSV", sample.to_csv(index=False, na_rep="NA"), "ames_sample.csv", "text/csv")
+    uploaded = st.file_uploader("Upload property CSV", type=["csv"])
+    if uploaded is not None:
         try:
-
             df = read_csv(uploaded)
-
-            missing = set(m.base.columns) - set(df.columns)
-
+            missing = set(m.base.columns)-set(df.columns)
             if missing:
-
-                st.error(
-                    "Missing required columns: "
-                    + ", ".join(sorted(missing))
-                )
-
+                st.error("Missing required columns: " + ", ".join(sorted(missing)))
             else:
-
-                predictions = m.predict(df)["Blend"]
-
-                result = pd.DataFrame({
-                    "Id": df["Id"] if "Id" in df.columns else np.arange(1, len(df) + 1),
-                    "Predicted Sale Price": predictions.round(0)
-                })
-
-                st.success(
-                    f"Successfully predicted {len(result):,} properties."
-                )
-
-                st.dataframe(
-                    result,
-                    use_container_width=True,
-                    hide_index=True
-                )
-
-                st.metric(
-                    "Average Predicted Price",
-                    money(predictions.mean())
-                )
-
-                st.download_button(
-                    "⬇️ Download All Predictions",
-                    result.to_csv(index=False),
-                    "predictions.csv",
-                    "text/csv"
-                )
-
-        except Exception as e:
-
-            st.error(
-                f"Could not process this file. "
-                f"Please check the CSV format. Details: {e}"
-            )
-
-
-# =====================================================
-# FOOTER
-# =====================================================
+                estimates = m.predict(df)["Blend"]
+                ids = df["Id"] if "Id" in df.columns else np.arange(1,len(df)+1)
+                result = pd.DataFrame({"Id":ids,"Predicted Sale Price":estimates.round(0)})
+                st.success(f"Completed estimates for {len(result):,} properties.")
+                st.metric("Average predicted value", money(estimates.mean()))
+                st.dataframe(result, hide_index=True, use_container_width=True)
+                st.download_button("Download predictions", result.to_csv(index=False), "ames_predictions.csv", "text/csv")
+        except Exception as exc:
+            st.error(f"Could not process the file. Check that it matches the sample format. Details: {exc}")
 
 st.divider()
-
-st.markdown("""
-<div style="text-align:center; padding:20px; color:#7890AA;">
-    <b>AMES PRICE STUDIO</b><br>
-    AI-Powered Real Estate Intelligence<br>
-    <small>Machine Learning • Predictive Analytics • Data Visualization</small>
-</div>
-""", unsafe_allow_html=True)
+st.markdown("<div style='text-align:center;color:#9292b2;font-size:11px;line-height:1.8'><b>AMES PROPERTY INTELLIGENCE</b><br>Machine Learning · Valuation Analytics · Market Insights<br>Built with Streamlit and Plotly</div>", unsafe_allow_html=True)
