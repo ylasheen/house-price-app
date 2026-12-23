@@ -120,6 +120,12 @@ html, body, [class*="css"] { font-family:'DM Sans',sans-serif; }
 hr { border-color:#e5dfe7; }
 .small-muted { color:#85839e; font-size:12px; }
 .tag { display:inline-block; padding:5px 9px; border:1px solid #c7bfd5; border-radius:20px; color:#625d7d; background:#ffffff75; font-size:10px; font-weight:700; margin-right:5px; }
+/* Tabs visibility fix */
+.stTabs [role="tablist"] { display:flex !important; flex-wrap:wrap !important; height:auto !important; gap:8px !important; background:#9494b8 !important; padding:10px !important; border-radius:16px !important; }
+.stTabs [role="tab"] { background:#fffaf5 !important; border:1px solid #e5d9d1 !important; border-radius:11px !important; padding:8px 16px !important; height:auto !important; opacity:1 !important; }
+.stTabs [role="tab"] * { color:#393951 !important; font-weight:800 !important; }
+.stTabs [role="tab"]:hover { background:#ffe3c8 !important; }
+.stTabs [role="tab"][aria-selected="true"] { background:#ffcc99 !important; border-color:#b47d55 !important; }
 footer { visibility:hidden; }
 </style>
 """, unsafe_allow_html=True)
